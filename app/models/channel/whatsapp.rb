@@ -36,6 +36,19 @@ class Channel::Whatsapp < ApplicationRecord
   before_destroy :teardown_webhooks
   after_commit :setup_webhooks, on: :create, if: :should_auto_setup_webhooks?
 
+  # Resolves the channel for a Cloud API webhook from its metadata. Meta's display_phone_number can differ
+  # from the number entered in the inbox (e.g. Brazilian mobiles registered without the extra 9), so fall
+  # back to the phone_number_id, but only when it identifies a single channel.
+  def self.find_by_cloud_metadata(display_phone_number, phone_number_id)
+    return if phone_number_id.blank?
+
+    channel = find_by(phone_number: "+#{display_phone_number.to_s.delete_prefix('+')}")
+    return channel if channel && channel.provider_config['phone_number_id'] == phone_number_id
+
+    candidates = where("provider_config->>'phone_number_id' = ?", phone_number_id).limit(2).to_a
+    candidates.first if candidates.one?
+  end
+
   def name
     'Whatsapp'
   end
