@@ -264,6 +264,34 @@ RSpec.describe Webhooks::WhatsappEventsJob do
       job.perform_now(wb_params)
     end
 
+    it 'falls back to the phone number id when the payload number differs from the inbox number' do
+      brazil_channel = create(:channel_whatsapp, phone_number: '+5547991805109', provider: 'whatsapp_cloud', sync_templates: false,
+                                                 validate_provider_config: false)
+      # the factory forces a shared phone_number_id on cloud channels, so give this one its own
+      brazil_channel.update!(provider_config: brazil_channel.provider_config.merge('phone_number_id' => 'brazil_phone_id'))
+      wb_params = {
+        phone_number: brazil_channel.phone_number,
+        object: 'whatsapp_business_account',
+        entry: [{ changes: [{ value: { metadata: { phone_number_id: 'brazil_phone_id', display_phone_number: '554791805109' } } }] }]
+      }
+      allow(Whatsapp::IncomingMessageWhatsappCloudService).to receive(:new).and_return(process_service)
+      expect(Whatsapp::IncomingMessageWhatsappCloudService).to receive(:new).with(inbox: brazil_channel.inbox, params: wb_params)
+      job.perform_now(wb_params)
+    end
+
+    it 'does not fall back to the phone number id when it matches more than one channel' do
+      channel
+      create(:channel_whatsapp, phone_number: '+1987654', provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false)
+      metadata = { phone_number_id: channel.provider_config['phone_number_id'], display_phone_number: '1555000' }
+      wb_params = {
+        phone_number: channel.phone_number,
+        object: 'whatsapp_business_account',
+        entry: [{ changes: [{ value: { metadata: metadata } }] }]
+      }
+      expect(Whatsapp::IncomingMessageWhatsappCloudService).not_to receive(:new)
+      job.perform_now(wb_params)
+    end
+
     it 'Ignore reaction type message and stop raising error' do
       other_channel = create(:channel_whatsapp, phone_number: '+1987654', provider: 'whatsapp_cloud', sync_templates: false,
                                                 validate_provider_config: false)
