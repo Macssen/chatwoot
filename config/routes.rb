@@ -339,7 +339,6 @@ Rails.application.routes.draw do
 
           namespace :mercadolibre do
             resource :authorization, only: [:create]
-            resource :app, only: [:show, :update]
           end
 
           namespace :notion do

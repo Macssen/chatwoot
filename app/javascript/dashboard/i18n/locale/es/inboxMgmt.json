@@ -67,6 +67,34 @@
         "ERROR_MESSAGE": "There was an error connecting to TikTok, please try again",
         "ERROR_AUTH": "There was an error connecting to TikTok, please try again"
       },
+      "MERCADOLIBRE": {
+        "TITLE": "Conectar Mercado Libre",
+        "HELP": "Respondé a los compradores de Mercado Libre desde acá. Elegí el país de la tienda y qué va a atender este inbox; el otro tipo lo podés conectar después con la misma cuenta.",
+        "CONNECT": "Conectar con Mercado Libre",
+        "ERROR_MESSAGE": "Hubo un error al conectar con Mercado Libre, intentá de nuevo.",
+        "FLOWS": {
+          "PRE_SALE": {
+            "TITLE": "Preguntas (preventa)",
+            "DESCRIPTION": "Preguntas de compradores en tus publicaciones. Cada pregunta admite una sola respuesta de hasta 2000 caracteres."
+          },
+          "POST_SALE": {
+            "TITLE": "Mensajes de posventa",
+            "DESCRIPTION": "Mensajes sobre una venta. Las respuestas tienen un máximo de 350 caracteres y el comprador tiene que iniciar la conversación."
+          }
+        },
+        "SITE_LABEL": "País de la tienda de Mercado Libre",
+        "SITES": {
+          "MLA": "Argentina",
+          "MLB": "Brasil",
+          "MLM": "México",
+          "MLC": "Chile",
+          "MCO": "Colombia",
+          "MLU": "Uruguay",
+          "MPE": "Perú"
+        },
+        "LOGIN_HINT": "Te vamos a llevar a Mercado Libre para que inicies sesión con la cuenta de la tienda y aceptes el acceso. Después volvés acá.",
+        "SITE_MISMATCH": "Esa cuenta de Mercado Libre es de otro país distinto al elegido. Elegí el país correcto e intentá de nuevo."
+      },
       "TWITTER": {
         "HELP": "Para añadir tu perfil de Twitter como un canal, necesitas autenticar tu perfil de Twitter haciendo clic en 'Iniciar sesión con Twitter' ",
         "ERROR_MESSAGE": "Se ha producido un error al conectar a Twitter, por favor inténtelo nuevamente",
@@ -502,6 +530,10 @@
           "VOICE": {
             "TITLE": "Voice",
             "DESCRIPTION": "Integrate with Twilio Voice"
+          },
+          "MERCADOLIBRE": {
+            "TITLE": "Mercado Libre",
+            "DESCRIPTION": "Respondé preguntas y mensajes de posventa"
           }
         }
       },
@@ -1196,7 +1228,8 @@
       "API": "Canal API",
       "INSTAGRAM": "Instagram",
       "TIKTOK": "TikTok",
-      "VOICE": "Voice"
+      "VOICE": "Voice",
+      "MERCADOLIBRE": "Mercado Libre"
     }
   }
 }

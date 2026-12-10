@@ -70,7 +70,7 @@
       },
       "MERCADOLIBRE": {
         "TITLE": "Connect MercadoLibre",
-        "HELP": "Answer MercadoLibre buyers from Chatwoot. Each inbox handles one flow: item questions before a sale, or order messages after it. Both share the same seller authorization.",
+        "HELP": "Answer MercadoLibre buyers from here. Pick the country of the store and what this inbox will handle; you can connect the other type later with the same account.",
         "CONNECT": "Connect with MercadoLibre",
         "ERROR_MESSAGE": "There was an error connecting to MercadoLibre, please try again.",
         "FLOWS": {
@@ -83,17 +83,18 @@
             "DESCRIPTION": "Messages about an order. Replies are limited to 350 characters and buyers must start the conversation."
           }
         },
-        "APP": {
-          "HELP": "This account uses its own MercadoLibre app. Create it in the MercadoLibre DevCenter with the URLs below, subscribe it to the questions and messages topics, and paste its credentials.",
-          "REDIRECT_URI": "Redirect URI",
-          "NOTIFICATIONS_URL": "Notifications callback URL",
-          "APP_ID": "App ID",
-          "APP_SECRET": "Secret key",
-          "SAVE": "Save app credentials",
-          "SAVE_ERROR": "Could not save the MercadoLibre app credentials.",
-          "CONFIGURED": "Using MercadoLibre app {appId}",
-          "EDIT": "Change app"
-        }
+        "SITE_LABEL": "Country of the MercadoLibre store",
+        "SITES": {
+          "MLA": "Argentina",
+          "MLB": "Brazil",
+          "MLM": "Mexico",
+          "MLC": "Chile",
+          "MCO": "Colombia",
+          "MLU": "Uruguay",
+          "MPE": "Peru"
+        },
+        "LOGIN_HINT": "You'll be taken to MercadoLibre to sign in with the store's account and allow access. Then you'll come back here.",
+        "SITE_MISMATCH": "That MercadoLibre account belongs to a different country than the one selected. Choose the right country and try again."
       },
       "TWITTER": {
         "HELP": "To add your Twitter profile as a channel, you need to authenticate your Twitter Profile by clicking on 'Sign in with Twitter' ",

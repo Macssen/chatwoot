@@ -67,6 +67,7 @@ json.reauthorization_required resource.channel.try(:reauthorization_required?) i
 if resource.mercadolibre?
   json.reauthorization_required resource.channel.reauthorization_required?
   json.mercadolibre_flow resource.channel.flow
+  json.mercadolibre_site_id resource.channel.site_id
 end
 
 ## Twilio Attributes

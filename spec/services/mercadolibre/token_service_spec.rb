@@ -4,6 +4,12 @@ RSpec.describe Mercadolibre::TokenService do
   let(:channel) { create(:channel_mercadolibre) }
   let(:seller) { channel.mercadolibre_seller }
 
+  around do |example|
+    InstallationConfig.where(name: %w[MERCADOLIBRE_APP_ID MERCADOLIBRE_APP_SECRET]).delete_all
+    GlobalConfig.clear_cache
+    with_modified_env(MERCADOLIBRE_APP_ID: '777', MERCADOLIBRE_APP_SECRET: 's3cr3t') { example.run }
+  end
+
   it 'returns the stored token while it is fresh' do
     expect(described_class.new(seller: seller).access_token).to eq('APP_USR-access')
   end

@@ -23,6 +23,7 @@ async function requestAuthorization() {
       data: { url },
     } = await mercadolibreClient.generateAuthorization({
       flow: props.inbox.mercadolibre_flow,
+      site_id: props.inbox.mercadolibre_site_id,
     });
     window.location.href = url;
   } catch (error) {

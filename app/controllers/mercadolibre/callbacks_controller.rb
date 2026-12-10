@@ -4,8 +4,8 @@ class Mercadolibre::CallbacksController < ApplicationController
   include Mercadolibre::IntegrationHelper
 
   def show
-    return redirect_to_error_page('invalid_state', 'The authorization link expired, please try again') if state.blank?
-    return redirect_to_error_page(params[:error], params[:error_description] || 'User cancelled the authorization') if params[:error].present?
+    error = authorization_error
+    return redirect_to_error_page(*error) if error
 
     redirect_to_inbox(*connect_channel)
   rescue StandardError => e
@@ -15,6 +15,13 @@ class Mercadolibre::CallbacksController < ApplicationController
   end
 
   private
+
+  def authorization_error
+    return ['invalid_state', 'The authorization link expired, please try again'] if state.blank?
+    return [params[:error], params[:error_description] || 'User cancelled the authorization'] if params[:error].present?
+
+    ['site_mismatch', site_mismatch_message] if profile['site_id'] != site_id
+  end
 
   def redirect_to_inbox(channel, already_exists)
     if already_exists
@@ -39,10 +46,8 @@ class Mercadolibre::CallbacksController < ApplicationController
     seller = MercadolibreSeller.find_or_initialize_by(seller_id: tokens[:seller_id])
     raise 'This MercadoLibre seller is already connected to another account' if seller.persisted? && seller.account_id != account.id
 
-    profile = Mercadolibre::Client.new(access_token: tokens[:access_token]).me
     seller.update!(
       account: account,
-      mercadolibre_app: app,
       nickname: profile['nickname'],
       site_id: profile['site_id'],
       **tokens.slice(:access_token, :refresh_token, :expires_at)
@@ -52,8 +57,10 @@ class Mercadolibre::CallbacksController < ApplicationController
 
   def create_channel_with_inbox(seller)
     channel = Channel::Mercadolibre.create!(account: account, mercadolibre_seller: seller, flow: flow)
-    label = flow == 'pre_sale' ? 'Preguntas' : 'Posventa'
-    account.inboxes.create!(channel: channel, name: "MercadoLibre #{label} (#{seller.nickname})")
+    name = I18n.with_locale(account.locale) do
+      I18n.t("mercadolibre.inbox_name.#{flow}", site_id: seller.site_id, nickname: seller.nickname)
+    end
+    account.inboxes.create!(channel: channel, name: name)
     channel
   end
 
@@ -64,7 +71,15 @@ class Mercadolibre::CallbacksController < ApplicationController
   end
 
   def tokens
-    @tokens ||= Mercadolibre::AuthClient.new(app: app).exchange_code(params[:code])
+    @tokens ||= Mercadolibre::AuthClient.new.exchange_code(params[:code])
+  end
+
+  def profile
+    @profile ||= Mercadolibre::Client.new(access_token: tokens[:access_token]).me
+  end
+
+  def site_mismatch_message
+    "This MercadoLibre account belongs to #{profile['site_id']}, but #{site_id} was selected. Choose the right country and try again."
   end
 
   def state
@@ -75,11 +90,11 @@ class Mercadolibre::CallbacksController < ApplicationController
     state['flow']
   end
 
-  def account
-    @account ||= state && Account.find(state['sub'])
+  def site_id
+    state['site_id']
   end
 
-  def app
-    @app ||= account.mercadolibre_app
+  def account
+    @account ||= state && Account.find(state['sub'])
   end
 end

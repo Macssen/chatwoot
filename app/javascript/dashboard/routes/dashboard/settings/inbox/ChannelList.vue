@@ -22,6 +22,10 @@ const hasTiktokConfigured = computed(() => {
   return window.chatwootConfig?.tiktokAppId;
 });
 
+const hasMercadolibreConfigured = computed(() => {
+  return window.chatwootConfig?.mercadolibreAppId;
+});
+
 const channelList = computed(() => {
   const { apiChannelName } = globalConfig.value;
   const channels = [
@@ -90,12 +94,14 @@ const channelList = computed(() => {
     });
   }
 
-  channels.push({
-    key: 'mercadolibre',
-    title: t('INBOX_MGMT.ADD.AUTH.CHANNEL.MERCADOLIBRE.TITLE'),
-    description: t('INBOX_MGMT.ADD.AUTH.CHANNEL.MERCADOLIBRE.DESCRIPTION'),
-    icon: 'i-ri-shake-hands-line',
-  });
+  if (hasMercadolibreConfigured.value) {
+    channels.push({
+      key: 'mercadolibre',
+      title: t('INBOX_MGMT.ADD.AUTH.CHANNEL.MERCADOLIBRE.TITLE'),
+      description: t('INBOX_MGMT.ADD.AUTH.CHANNEL.MERCADOLIBRE.DESCRIPTION'),
+      icon: 'i-ri-shake-hands-line',
+    });
+  }
 
   channels.push({
     key: 'voice',

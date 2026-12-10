@@ -1,6 +1,5 @@
 class MercadolibreSeller < ApplicationRecord
   belongs_to :account
-  belongs_to :mercadolibre_app
   has_many :channels, class_name: 'Channel::Mercadolibre', dependent: :destroy
 
   if Chatwoot.encryption_configured?

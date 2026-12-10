@@ -28,8 +28,9 @@ class Webhooks::MercadolibreEventsJob < MutexApplicationJob
   end
 
   def seller
-    @seller ||= MercadolibreSeller.joins(:mercadolibre_app)
-                                  .find_by(seller_id: @notification[:user_id], mercadolibre_apps: { app_id: @notification[:application_id] })
+    return if @notification[:application_id].to_s != Mercadolibre::AuthClient.app_id.to_s
+
+    @seller ||= MercadolibreSeller.find_by(seller_id: @notification[:user_id])
   end
 
   def channel

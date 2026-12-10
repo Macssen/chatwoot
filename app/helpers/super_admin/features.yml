@@ -89,6 +89,12 @@ tiktok:
   enabled: true
   icon: 'icon-tiktok'
   config_key: 'tiktok'
+mercadolibre:
+  name: 'MercadoLibre'
+  description: 'Answer MercadoLibre questions and post-sale messages. Sellers authorize the app configured here.'
+  enabled: true
+  icon: 'icon-shopping-bag-line'
+  config_key: 'mercadolibre'
 whatsapp:
   name: 'WhatsApp'
   description: 'Manage your WhatsApp business interactions from Chatwoot.'

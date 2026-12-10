@@ -453,6 +453,14 @@
   description: 'Configure this if you want to use a different TikTok API version. Make sure its prefixed with `v`'
   value: 'v1.3'
   locked: false
+- name: MERCADOLIBRE_APP_ID
+  display_title: 'MercadoLibre App ID'
+  description: 'Client ID of the MercadoLibre DevCenter app every seller authorizes'
+  locked: false
+- name: MERCADOLIBRE_APP_SECRET
+  display_title: 'MercadoLibre App Secret'
+  locked: false
+  type: secret
 - name: TIKTOK_APP_ID
   display_title: 'TikTok App ID'
   locked: false

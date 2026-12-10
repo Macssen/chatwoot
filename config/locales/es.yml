@@ -549,3 +549,7 @@ es:
       no_subscriptions_to_test: 'Select at least one subscription to test.'
       no_subscriptions_to_delete: 'Select at least one subscription to delete.'
       subscriptions_deleted: "Deleted %{count} subscription(s). The user's device(s) will re-register on next app launch."
+  mercadolibre:
+    inbox_name:
+      pre_sale: 'MercadoLibre Preguntas %{site_id} (%{nickname})'
+      post_sale: 'MercadoLibre Posventa %{site_id} (%{nickname})'

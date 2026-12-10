@@ -36,7 +36,7 @@ class Mercadolibre::TokenService
   end
 
   def store_refreshed_tokens
-    tokens = Mercadolibre::AuthClient.new(app: seller.mercadolibre_app).refresh(seller.refresh_token)
+    tokens = Mercadolibre::AuthClient.new.refresh(seller.refresh_token)
     seller.update!(tokens.except(:seller_id))
     seller.access_token
   end

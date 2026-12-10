@@ -323,7 +323,8 @@
       "UNMUTE": "Unmute mic",
       "VIEW_CHAT_HISTORY": "View chat history",
       "GO_TO_CONVERSATION": "Go to conversation thread"
-    }
+    },
+    "MERCADOLIBRE_NO_PENDING_QUESTION": "Todas las preguntas de Mercado Libre de esta conversación ya tienen respuesta. Vas a poder responder de nuevo cuando el comprador haga otra pregunta."
   },
   "EMAIL_TRANSCRIPT": {
     "TITLE": "Enviar transcripción de la conversación",
