@@ -47,7 +47,13 @@ export function useFacebookPageConnect() {
               : null
           );
         },
-        { scope: buildFacebookLoginScopes() }
+        {
+          // Without a dedicated Instagram app, Instagram is connected through
+          // the Page, so the Page login has to grant the Instagram scopes.
+          scope: buildFacebookLoginScopes({
+            includeInstagramScopes: !window.chatwootConfig?.instagramAppId,
+          }),
+        }
       );
     });
 

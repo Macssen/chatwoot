@@ -50,7 +50,11 @@ const connected = {
 describe('useFacebookPageConnect', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    window.chatwootConfig = { fbAppId: 'fb-app', fbApiVersion: 'v22.0' };
+    window.chatwootConfig = {
+      fbAppId: 'fb-app',
+      fbApiVersion: 'v22.0',
+      instagramAppId: 'ig-app',
+    };
     useMapGetter.mockReturnValue({ value: ACCOUNT_ID });
     setupFacebookSdk.mockResolvedValue();
     ChannelApi.fetchFacebookPages.mockResolvedValue(pagesResponse);
@@ -72,6 +76,17 @@ describe('useFacebookPageConnect', () => {
     expect(window.FB.login).toHaveBeenCalledWith(expect.any(Function), {
       scope:
         'pages_manage_metadata,business_management,pages_messaging,pages_show_list,pages_read_engagement',
+    });
+  });
+
+  it('requests Instagram scopes when no Instagram app is configured', async () => {
+    window.chatwootConfig.instagramAppId = '';
+    const { loginAndFetchPages } = useFacebookPageConnect();
+
+    await loginAndFetchPages();
+    expect(window.FB.login).toHaveBeenCalledWith(expect.any(Function), {
+      scope:
+        'pages_manage_metadata,business_management,pages_messaging,pages_show_list,pages_read_engagement,instagram_basic,instagram_manage_messages',
     });
   });
 
