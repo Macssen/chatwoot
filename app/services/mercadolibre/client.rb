@@ -23,8 +23,9 @@ class Mercadolibre::Client
     get("/users/#{user_id}")
   end
 
+  # include_attributes=all adds each variation's attributes (SELLER_SKU among them)
   def item(item_id)
-    get("/items/#{item_id}")
+    get("/items/#{item_id}", include_attributes: 'all')
   end
 
   def question(question_id)

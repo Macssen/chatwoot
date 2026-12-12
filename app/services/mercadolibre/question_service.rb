@@ -7,6 +7,7 @@ class Mercadolibre::QuestionService
 
   # Questions in these states can't be answered: new ones are skipped and imported ones keep the status for agents and bots.
   CLOSED_STATUSES = %w[BANNED DELETED DISABLED UNDER_REVIEW].freeze
+  MAX_VARIATIONS = 100
 
   pattr_initialize [:channel!, :question_id!]
 
@@ -80,14 +81,44 @@ class Mercadolibre::QuestionService
     @contact_inbox ||= contact_inbox_for(buyer_id)
   end
 
+  # The listing context (price, stock, shipping) changes over time, so it is refreshed on every new question.
+  # Bots must quote prices only from these attributes.
   def conversation
-    find_or_create_conversation(contact_inbox, 'item_id', question['item_id']) { item_attributes }
+    @conversation ||= begin
+      context = item_attributes
+      conversation = find_or_create_conversation(contact_inbox, 'item_id', question['item_id']) { context }
+      conversation.update!(additional_attributes: conversation.additional_attributes.merge(context.stringify_keys)) if context.present?
+      conversation
+    end
   end
 
   def item_attributes
     item = channel.client.item(question['item_id'])
-    { item_title: item['title'], item_permalink: item['permalink'], item_thumbnail: item['secure_thumbnail'] }
+    {
+      item_title: item['title'], item_permalink: item['permalink'], item_thumbnail: item['secure_thumbnail'],
+      item_price: item['price'], item_currency: item['currency_id'], item_status: item['status'],
+      item_listing_type: item['listing_type_id'], item_available_quantity: item['available_quantity'],
+      item_seller_sku: seller_sku(item), item_logistic_type: item.dig('shipping', 'logistic_type'),
+      item_free_shipping: item.dig('shipping', 'free_shipping'), item_variations: variations(item),
+      item_refreshed_at: Time.current.iso8601
+    }
   rescue Mercadolibre::Client::ApiError
     {}
+  end
+
+  def variations(item)
+    Array(item['variations']).first(MAX_VARIATIONS).map do |variation|
+      {
+        id: variation['id'], price: variation['price'], available_quantity: variation['available_quantity'],
+        seller_sku: seller_sku(variation),
+        attributes: Array(variation['attribute_combinations']).to_h { |attribute| [attribute['name'], attribute['value_name']] }
+      }
+    end
+  end
+
+  # The SKU lives in the SELLER_SKU attribute; older listings only carry seller_custom_field.
+  def seller_sku(listing)
+    sku = Array(listing['attributes']).find { |attribute| attribute['id'] == 'SELLER_SKU' }&.dig('value_name')
+    sku.presence || listing['seller_custom_field']
   end
 end
