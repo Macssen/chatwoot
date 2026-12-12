@@ -1,18 +1,24 @@
 # Imports a pre-sale question into the pre_sale inbox. One conversation per (buyer, item).
 # Each question accepts exactly one answer, so the incoming message tracks whether it was answered
-# (from Chatwoot or from MercadoLibre directly) in its additional_attributes.
+# (from Chatwoot or from MercadoLibre directly) and the question's MercadoLibre status in its additional_attributes.
 # https://developers.mercadolibre.com.ar/es_ar/gestiona-preguntas-respuestas
 class Mercadolibre::QuestionService
   include Mercadolibre::ConversationHelpers
 
-  IGNORED_STATUSES = %w[BANNED DELETED DISABLED UNDER_REVIEW].freeze
+  # Questions in these states can't be answered: new ones are skipped and imported ones keep the status for agents and bots.
+  CLOSED_STATUSES = %w[BANNED DELETED DISABLED UNDER_REVIEW].freeze
 
   pattr_initialize [:channel!, :question_id!]
 
   def perform
-    return if IGNORED_STATUSES.include?(question['status']) || question['text'].blank?
+    question_message = find_question_message
+    if question_message
+      update_status(question_message)
+    else
+      return if CLOSED_STATUSES.include?(question['status']) || question['text'].blank?
 
-    question_message = find_question_message || create_question_message
+      question_message = create_question_message
+    end
     import_external_answer(question_message) if external_answer?(question_message)
   end
 
@@ -38,8 +44,17 @@ class Mercadolibre::QuestionService
       sender: contact_inbox.contact,
       content: question['text'],
       source_id: "q-#{question['id']}",
-      additional_attributes: { mercadolibre_question_id: question['id'], mercadolibre_answered: false }
+      content_attributes: { mercadolibre_question_id: question['id'] },
+      additional_attributes: { mercadolibre_question_id: question['id'], mercadolibre_question_status: question['status'],
+                               mercadolibre_answered: false }
     )
+  end
+
+  def update_status(question_message)
+    return if question_message.additional_attributes['mercadolibre_question_status'] == question['status']
+
+    attributes = question_message.additional_attributes.merge('mercadolibre_question_status' => question['status'])
+    question_message.update!(additional_attributes: attributes)
   end
 
   # Answered on MercadoLibre without going through Chatwoot: mirror it as an outgoing echo.

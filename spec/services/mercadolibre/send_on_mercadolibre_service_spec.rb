@@ -17,25 +17,14 @@ RSpec.describe Mercadolibre::SendOnMercadolibreService do
     let(:channel) { create(:channel_mercadolibre, flow: :pre_sale) }
     let(:conversation_attributes) { { item_id: 'MLA1' } }
 
-    def question(id)
+    def question(id, status: 'UNANSWERED', answered: false)
       create(:message, conversation: conversation, inbox: channel.inbox, account: channel.account, message_type: :incoming,
-                       source_id: "q-#{id}", additional_attributes: { mercadolibre_question_id: id, mercadolibre_answered: false })
+                       source_id: "q-#{id}",
+                       additional_attributes: { mercadolibre_question_id: id, mercadolibre_question_status: status,
+                                                mercadolibre_answered: answered })
     end
 
-    it 'answers the oldest pending question' do
-      question(1)
-      question(2)
-      answer = stub_request(:post, 'https://api.mercadolibre.com/answers').with(body: { question_id: 1, text: 'Sí' }.to_json)
-      message = reply('Sí')
-
-      described_class.new(message: message).perform
-
-      expect(answer).to have_been_requested
-      expect(message.reload).to have_attributes(status: 'delivered', source_id: 'a-1')
-      expect(conversation.messages.find_by(source_id: 'q-1').additional_attributes['mercadolibre_answered']).to be(true)
-    end
-
-    it 'answers the quoted question when the agent replies to one' do
+    it 'answers the quoted question' do
       question(1)
       quoted = question(2)
       answer = stub_request(:post, 'https://api.mercadolibre.com/answers').with(body: { question_id: 2, text: 'Rojo' }.to_json)
@@ -44,26 +33,50 @@ RSpec.describe Mercadolibre::SendOnMercadolibreService do
       described_class.new(message: message).perform
 
       expect(answer).to have_been_requested
+      expect(message.reload).to have_attributes(status: 'delivered', source_id: 'a-2')
+      expect(quoted.reload.additional_attributes['mercadolibre_answered']).to be(true)
     end
 
-    it 'fails when every question is already answered' do
-      message = reply('Hola')
-
-      described_class.new(message: message).perform
-
-      expect(message.reload.status).to eq('failed')
-      expect(message.external_error).to include('no unanswered')
-    end
-
-    it 'leaves the question pending when MercadoLibre rejects the answer' do
+    it 'rejects an answer that does not quote a question, even with a single one pending' do
       question(1)
-      stub_request(:post, 'https://api.mercadolibre.com/answers').to_return(status: 400, body: { message: 'invalid_question' }.to_json)
       message = reply('Sí')
 
       described_class.new(message: message).perform
 
       expect(message.reload.status).to eq('failed')
-      expect(conversation.messages.find_by(source_id: 'q-1').additional_attributes['mercadolibre_answered']).to be(false)
+      expect(message.external_error).to include('must quote one pending question')
+      expect(a_request(:post, 'https://api.mercadolibre.com/answers')).not_to have_been_made
+    end
+
+    it 'rejects a second answer to the same question' do
+      quoted = question(1, answered: true)
+      message = reply('Otra vez', content_attributes: { in_reply_to: quoted.id })
+
+      described_class.new(message: message).perform
+
+      expect(message.reload.status).to eq('failed')
+      expect(message.external_error).to include('already answered')
+    end
+
+    it 'rejects an answer to a deleted question' do
+      quoted = question(1, status: 'DELETED')
+      message = reply('Hola', content_attributes: { in_reply_to: quoted.id })
+
+      described_class.new(message: message).perform
+
+      expect(message.reload.status).to eq('failed')
+      expect(message.external_error).to include('DELETED')
+    end
+
+    it 'leaves the question pending when MercadoLibre rejects the answer' do
+      quoted = question(1)
+      stub_request(:post, 'https://api.mercadolibre.com/answers').to_return(status: 400, body: { message: 'invalid_question' }.to_json)
+      message = reply('Sí', content_attributes: { in_reply_to: quoted.id })
+
+      described_class.new(message: message).perform
+
+      expect(message.reload.status).to eq('failed')
+      expect(quoted.reload.additional_attributes['mercadolibre_answered']).to be(false)
     end
   end
 

@@ -17,13 +17,13 @@ class Mercadolibre::SendOnMercadolibreService < Base::SendOnChannelService
     Messages::StatusUpdateService.new(message, 'failed', e.message).perform
   end
 
-  # Every question accepts a single answer: reply to the quoted question, or else to the oldest one still pending.
+  # Every question accepts a single answer, so an answer must quote the pending question it answers.
+  # Without that lock a second reply (from an agent or a bot) could silently land on another question.
   def answer_question
     raise 'MercadoLibre questions do not accept attachments.' if message.attachments.any?
     raise "MercadoLibre answers are limited to #{ANSWER_MAX_LENGTH} characters." if message.outgoing_content.to_s.length > ANSWER_MAX_LENGTH
 
-    question_message = pending_question
-    raise 'There are no unanswered MercadoLibre questions in this conversation.' if question_message.blank?
+    question_message = quoted_question
 
     question_id = question_message.additional_attributes['mercadolibre_question_id']
     # Flag it before calling the API so the answer notification is not imported back as an echo
@@ -37,12 +37,18 @@ class Mercadolibre::SendOnMercadolibreService < Base::SendOnChannelService
     "a-#{question_id}"
   end
 
-  def pending_question
-    questions = conversation.messages.incoming
-                            .where("messages.additional_attributes->>'mercadolibre_answered' = 'false'")
-                            .order(:created_at)
+  def quoted_question
     quoted_source_id = message.content_attributes['in_reply_to_external_id']
-    (quoted_source_id.present? && questions.find_by(source_id: quoted_source_id)) || questions.first
+    raise 'Reply to the MercadoLibre question you are answering: each answer must quote one pending question.' if quoted_source_id.blank?
+
+    question_message = conversation.messages.incoming.find_by(source_id: quoted_source_id)
+    raise 'The quoted message is not a MercadoLibre question.' if question_message&.additional_attributes&.dig('mercadolibre_question_id').blank?
+    raise 'That MercadoLibre question was already answered.' if question_message.additional_attributes['mercadolibre_answered']
+
+    status = question_message.additional_attributes['mercadolibre_question_status']
+    raise "That MercadoLibre question can no longer be answered (#{status})." if Mercadolibre::QuestionService::CLOSED_STATUSES.include?(status)
+
+    question_message
   end
 
   def mark_answered(question_message, answered)

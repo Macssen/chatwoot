@@ -23,7 +23,8 @@ RSpec.describe Mercadolibre::QuestionService do
     message = channel.inbox.messages.find_by(source_id: 'q-111')
     expect(message).to be_incoming
     expect(message.content).to eq('Tenés stock?')
-    expect(message.additional_attributes['mercadolibre_answered']).to be(false)
+    expect(message.additional_attributes).to include('mercadolibre_answered' => false, 'mercadolibre_question_status' => 'UNANSWERED')
+    expect(message.content_attributes['mercadolibre_question_id']).to eq(111)
     expect(message.sender.identifier).to eq('mercadolibre:999')
     expect(message.sender.name).to eq('COMPRADOR1')
     expect(message.conversation.additional_attributes).to include('item_id' => 'MLA1', 'item_title' => 'Zapatillas')
@@ -50,6 +51,16 @@ RSpec.describe Mercadolibre::QuestionService do
     expect(echo.content).to eq('Sí, hay stock')
     expect(echo.source_id).to eq('a-111')
     expect(channel.inbox.messages.find_by(source_id: 'q-111').additional_attributes['mercadolibre_answered']).to be(true)
+  end
+
+  it 'keeps the question status in sync when it is deleted after being imported' do
+    described_class.new(channel: channel, question_id: '111').perform
+    stub_request(:get, 'https://api.mercadolibre.com/questions/111?api_version=4').to_return(json(question.merge(status: 'DELETED')))
+
+    described_class.new(channel: channel, question_id: '111').perform
+
+    message = channel.inbox.messages.find_by(source_id: 'q-111')
+    expect(message.additional_attributes).to include('mercadolibre_question_status' => 'DELETED', 'mercadolibre_answered' => false)
   end
 
   it 'ignores moderated questions' do
