@@ -184,6 +184,8 @@ gem 'audited', '~> 5.4', '>= 5.4.1'
 gem 'omniauth', '>= 2.1.2'
 gem 'omniauth-saml'
 gem 'omniauth-google-oauth2', '>= 1.1.3'
+# verifies Google ID tokens for the trusted Google exchange (trusted first-party frontend)
+gem 'googleauth', '~> 1.11'
 gem 'omniauth-rails_csrf_protection', '~> 1.0', '>= 1.0.2'
 
 ## Gems for reponse bot

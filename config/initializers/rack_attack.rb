@@ -108,6 +108,11 @@ class Rack::Attack
     end
   end
 
+  ## Trusted Google exchange (trusted first-party frontend) ##
+  throttle('trusted_google_exchange/ip', limit: 60, period: 1.minute) do |req|
+    req.ip if req.path_without_extensions.start_with?('/trusted-google/') && req.post?
+  end
+
   ## Reset password throttling
   throttle('reset_password/ip', limit: 5, period: 30.minutes) do |req|
     req.ip if req.path_without_extensions == '/auth/password' && req.post?

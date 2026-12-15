@@ -663,6 +663,10 @@ Rails.application.routes.draw do
   get 'instagram/callback', to: 'instagram/callbacks#show'
   get 'tiktok/callback', to: 'tiktok/callbacks#show'
   get 'mercadolibre/callback', to: 'mercadolibre/callbacks#show'
+
+  # Trusted Google exchange for a trusted first-party frontend (TrustedGoogleExchangeController)
+  post 'trusted-google/exchange', to: 'trusted_google_exchange#exchange'
+  post 'trusted-google/revoke', to: 'trusted_google_exchange#revoke'
   get 'notion/callback', to: 'notion/callbacks#show'
   # ----------------------------------------------------------------------
   # Routes for external service verifications
